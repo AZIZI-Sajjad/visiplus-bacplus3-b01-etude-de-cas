@@ -1,0 +1,11 @@
+# NE JAMAIS COMITTER CE FICHIER Dans Git -> À mettre dans .gitignore -> ajouter cette ligne dans .gitignore:
+# *.tfvars
+
+access_key="ACCESS_KEY"
+secret_key="SECRET_KEY"
+
+# Région : Paris
+aws_region = "eu-west-3"
+
+# curl https://ifconfig.me
+saz_ip = "MON_IP_PULIQUE/32"
