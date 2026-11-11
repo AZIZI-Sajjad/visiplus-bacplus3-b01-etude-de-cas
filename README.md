@@ -181,4 +181,11 @@ https://registry.terraform.io/modules/terraform-aws-modules/cloudfront/aws/lates
 
 https://cloudonaut.io/cloudfront-prefix-list-security-group/
 
+https://oneuptime.com/blog/post/2026-02-23-how-to-implement-encryption-at-rest-with-terraform/view
+
+https://oneuptime.com/blog/post/2026-02-12-kms-with-ebs-volume-encryption/view
+
+
 ```
+
+

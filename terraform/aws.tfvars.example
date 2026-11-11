@@ -9,3 +9,5 @@ aws_region = "eu-west-3"
 
 # curl https://ifconfig.me
 saz_ip = "MON_IP_PULIQUE/32"
+
+environment="prod"
