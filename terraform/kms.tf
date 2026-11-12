@@ -1,7 +1,7 @@
 # Créer la Clé KMS: 
 data "aws_caller_identity" "aws_caller_identity_ent" {}
 
-resource "aws_kms_key" "aws_caller_identity_ent_ent" {
+resource "aws_kms_key" "aws_kms_key_ent" {
   description             = "Symmetric encryption KMS key"
   enable_key_rotation     = true
   deletion_window_in_days = 20
@@ -17,6 +17,18 @@ resource "aws_kms_key" "aws_caller_identity_ent_ent" {
         },
         Action   = "kms:*"
         Resource = "*"
+      },
+      {
+        Sid       = "AllowCloudFrontServicePrincipalDecrypt"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = "kms:Decrypt"
+        Resource  = "*"
+        Condition = {
+          StringEquals = {
+            "AWS:SourceArn" = aws_cloudfront_distribution.website.arn
+          }
+        }
       }
     ]
   })

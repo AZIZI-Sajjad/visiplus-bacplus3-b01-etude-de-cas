@@ -11,9 +11,12 @@ resource "aws_cloudfront_origin_access_control" "aws_cloudfront_origin_access_co
 resource "aws_cloudfront_distribution" "website" {
   origin {
     # domain_name              = aws_s3_bucket.website.bucket_regional_domain_name
-    domain_name              = aws_s3_bucket.aws_s3_bucket_ent
-    origin_id                = "S3-website"
-    origin_access_control_id = aws_cloudfront_origin_access_control.website.id
+    # domain_name              = aws_s3_bucket.aws_s3_bucket_ent
+    domain_name = aws_s3_bucket.aws_s3_bucket_ent.id
+    # origin_id                = "S3-website"
+    origin_id = local.lcl_s3_bucket_name
+    # origin_access_control_id = aws_cloudfront_origin_access_control.website.id
+    origin_access_control_id = aws_cloudfront_origin_access_control.aws_cloudfront_origin_access_control_ent.id
   }
 
   enabled             = true
@@ -24,7 +27,7 @@ resource "aws_cloudfront_distribution" "website" {
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD", "OPTIONS"]
     cached_methods   = ["GET", "HEAD"]
-    target_origin_id = "S3-website"
+    target_origin_id = local.lcl_s3_bucket_name
 
     # AWS managed CachingOptimized policy
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
@@ -57,7 +60,7 @@ resource "aws_cloudfront_distribution" "website" {
   }
 
   tags = {
-    Environment = "production"
-    ManagedBy   = "terraform"
+    Environment = var.var_environment
+    ManagedBy   = var.var_manage_by
   }
 }

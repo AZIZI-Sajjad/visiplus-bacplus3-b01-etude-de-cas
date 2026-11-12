@@ -1,42 +1,38 @@
 ############## Variables without locals
-# Crrate variable file-index-html
+
+# cdn : Crrate variable manage_by
+variable "var_manage_by" {
+  type        = string
+  description = "Manage By"
+  default     = "saz-terraform"
+}
+
+# s3 : Crrate variable file-index-html
 variable "var_file_index_html" {
   type        = string
   description = "Site files Location"
-  default = "../files/site/"
+  default     = "../files/site/"
 }
 
-# Crrate variable key_admin_arns
-variable "var_key_admin_arns" {
-  type        = string
-  description = ""
-}
-
-# Crrate variable key_user_arns
-variable "var_key_user_arns" {
-  type        = string
-  description = ""
-}
-
-# Crrate variable environment
+# cdn s3 ec2 : Crrate variable environment
 variable "var_environment" {
   type        = string
   description = "prod"
 }
 
-# Crrate variable access_key
+# Connexion à AWS : Crrate variable access_key
 variable "var_access_key" {
   type        = string
   description = "Access Key"
 }
 
-# Crrate variable secret_key
+# Connexion à AWS : Crrate variable secret_key
 variable "var_secret_key" {
   type        = string
   description = "Secret Key"
 }
 
-# Crrate variable aws_region
+# Provier : Crrate variable aws_region
 variable "var_aws_region" {
   type        = string
   description = "AWS Region"
@@ -64,6 +60,17 @@ variable "var_cidr_block" {
   default     = "10.0.0.0/16"
 }
 
+# # Crrate variable key_user_arns
+# variable "var_key_user_arns" {
+#   type        = string
+#   description = ""
+# }
+
+# # Crrate variable key_admin_arns
+# variable "var_key_admin_arns" {
+#   type        = string
+#   description = ""
+# }
 ############## Variables appended by locals
 # Crrate variable cloudfront_oac_n  me
 variable "var_cloudfront_oac_name" {
@@ -76,7 +83,7 @@ variable "var_cloudfront_oac_name" {
 variable "var_s3_bucket_name" {
   type        = string
   description = "S3 Bucket Name, appended by locals."
-  default     = "s3-bucket"
+  default     = "s3"
 }
 
 # Crrate variable customer_name
