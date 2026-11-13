@@ -104,7 +104,7 @@ flowchart LR
 
 ##### <span style="color:#e6b800; font-weight:bold">VPC ➔ Subnet / IGW ➔ Route ➔ Association</span>
 
-- [x] 1. Créer le VPC
+- [x] 1. Créer le VPC 
 - [X] 2. Créer l'Internet Gateway et l'attacher au VPC
 - [x] 3. Créer le subnet public
 - [x] 4. Créer la table de routage 0.0.0.0/0 → IGW et l'associer au subnet public
