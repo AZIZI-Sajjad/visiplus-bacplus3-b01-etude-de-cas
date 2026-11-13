@@ -10,6 +10,7 @@ locals {
   lcl_ec2_hostname         = "${var.var_ec2_hostname}-${var.var_customer_name}"
   lcl_internetGateway_name = "${var.var_internetGateway_name}-${var.var_customer_name}"
   lcl_cloudfront_oac_name  = "${var.var_cloudfront_oac_name}-${var.var_customer_name}"
+  lcl_routing_table_name   = "${var.var_routing_table_name}-${var.var_customer_name}"
 }
 
 locals {

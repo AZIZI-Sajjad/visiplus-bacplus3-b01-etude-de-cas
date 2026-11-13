@@ -52,7 +52,7 @@ crash.*.log
 awsvars.tf
 *.awsvars.tf
 aws.tfvars
-! aws.tfvars.example
+!aws.tfvars.example
 override.tf
 override.tf.json
 *_override.tf

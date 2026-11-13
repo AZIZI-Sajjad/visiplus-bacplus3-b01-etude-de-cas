@@ -22,8 +22,10 @@ resource "aws_kms_key" "aws_kms_key_ent" {
         Sid       = "AllowCloudFrontServicePrincipalDecrypt"
         Effect    = "Allow"
         Principal = { Service = "cloudfront.amazonaws.com" }
-        Action    = "kms:Decrypt"
-        Resource  = "*"
+        Action = [
+          "kms:Decrypt",
+        "kms:Encrypt"],
+        Resource = "*"
         Condition = {
           StringEquals = {
             "AWS:SourceArn" = aws_cloudfront_distribution.website.arn
@@ -33,3 +35,4 @@ resource "aws_kms_key" "aws_kms_key_ent" {
     ]
   })
 }
+#

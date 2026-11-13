@@ -6,13 +6,11 @@ resource "aws_cloudfront_origin_access_control" "aws_cloudfront_origin_access_co
   signing_protocol                  = "sigv4"
 }
 
-
-
 resource "aws_cloudfront_distribution" "website" {
   origin {
     # domain_name              = aws_s3_bucket.website.bucket_regional_domain_name
     # domain_name              = aws_s3_bucket.aws_s3_bucket_ent
-    domain_name = aws_s3_bucket.aws_s3_bucket_ent.id
+    domain_name = aws_s3_bucket.aws_s3_bucket_ent.bucket_regional_domain_name
     # origin_id                = "S3-website"
     origin_id = local.lcl_s3_bucket_name
     # origin_access_control_id = aws_cloudfront_origin_access_control.website.id
@@ -38,15 +36,15 @@ resource "aws_cloudfront_distribution" "website" {
 
   # Custom error response for SPAs
   custom_error_response {
-    error_code         = 403
-    response_code      = 200
-    response_page_path = "/index.html"
+    error_code = 403
+    # response_code      = 200
+    # response_page_path = "/index.html"
   }
 
   custom_error_response {
-    error_code         = 404
-    response_code      = 200
-    response_page_path = "/index.html"
+    error_code = 404
+    # response_code      = 200
+    # response_page_path = "/index.html"
   }
 
   restrictions {

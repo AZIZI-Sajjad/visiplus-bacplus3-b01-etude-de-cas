@@ -1,13 +1,13 @@
-# terraform {
-#   required_providers {
-#     aws = {
-#       source  = "hashicorp/aws"
-#       version = "~> 6.0"
-#     }
-#   }
-# }
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
 
-# # Configure the AWS Provider
-# provider "aws" {
-#   region = var.var_aws_region
-# }
+# Configure the AWS Provider
+provider "aws" {
+  region = var.var_aws_region
+}

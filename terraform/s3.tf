@@ -1,6 +1,6 @@
 # Créer le bucket (nom unique au niveau mondial)
 resource "aws_s3_bucket" "aws_s3_bucket_ent" {
-  bucket        = local.lcl_s3_bucket_name #"aws-s3-bucket-ent"
+  bucket        = local.lcl_s3_bucket_name
   force_destroy = true
 
   tags = {
@@ -52,7 +52,6 @@ resource "aws_s3_object" "site_files" {
   # content_type = "text/html"
 }
 
-
 # Ajouter une bucket policy qui autorise uniquement cette distribution à lire le bucket
 resource "aws_s3_bucket_policy" "aws_s3_bucket_policy_ent" {
   bucket = aws_s3_bucket.aws_s3_bucket_ent.id
@@ -62,6 +61,18 @@ resource "aws_s3_bucket_policy" "aws_s3_bucket_policy_ent" {
     Statement = [
       {
         Sid       = "AllowCloudFrontRead"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = "s3:GetObject"
+        Resource  = "${aws_s3_bucket.aws_s3_bucket_ent.arn}/*"
+        Condition = {
+          StringEquals = {
+            "AWS:SourceArn" = aws_cloudfront_distribution.website.arn
+          }
+        }
+      },
+      {
+        Sid       = "AllowCloudFrontServicePrincipalReadOnly"
         Effect    = "Allow"
         Principal = { Service = "cloudfront.amazonaws.com" }
         Action    = "s3:GetObject"

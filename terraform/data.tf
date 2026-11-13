@@ -16,17 +16,7 @@ data "aws_ami" "ubuntu" {
   owners = ["099720109477"]
 }
 
-# # Récupération du VPC par défaut
-# data "aws_vpc" "default" {
-#   # Demande le VPC par défaut
-#   # vpc-0a6e5074c2755a2b7
-#   default = true
-# }
-
 # Retrieve the CloudFront managed prefix list
 data "aws_ec2_managed_prefix_list" "cloudfront" {
   name = "com.amazonaws.global.cloudfront.origin-facing"
 }
-
-
-# data "aws_caller_identity" "current" {}
