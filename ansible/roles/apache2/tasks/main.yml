@@ -1,0 +1,12 @@
+---
+- name: Déployer le vhost Apache du site statique {{ customer_name }}
+  ansible.builtin.template:
+    src: "{{ item }}.conf.j2"
+    dest: "/etc/apache2/sites-available/{{ inventory_hostname }}-{{ item }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - ssl-prod-spa
+  # when: domain is defined
+  notify: reload apache

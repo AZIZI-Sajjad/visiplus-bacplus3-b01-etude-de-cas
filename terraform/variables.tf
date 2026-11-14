@@ -11,6 +11,7 @@ variable "var_file_index_html" {
   type        = string
   description = "Site files Location - Utilisée dans s3.tf"
   default     = "../files/site"
+  # default     = "../files/site"
 }
 
 # cdn s3 ec2 : Crrate variable environment
@@ -113,8 +114,16 @@ variable "var_ec2_name" {
 # Crrate variable key_name
 variable "var_key_name" {
   type        = string
-  description = "Key Name"
+  description = "Key Name, Utilisée dans le code terraform"
   default     = "aws-ci-cd-deploy"
+}
+
+
+# Crrate variable var_ssh_private_key_path
+variable "var_ssh_private_key_path" {
+  type        = string
+  description = "Key Name, Utilisée pour générer l'invenatire d'Ansible"
+  default     = "~/.ssh/aws-ci-cd-deploy"
 }
 
 # Crrate variable ec2_hostname

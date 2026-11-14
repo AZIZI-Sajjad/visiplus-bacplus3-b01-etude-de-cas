@@ -1,0 +1,31 @@
+# Géré par Ansible - MediTrack site statique
+
+<VirtualHost *:80>
+    ServerName {{ server_name | default(inventory_hostname) }}
+
+    RewriteEngine On
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    LogLevel {{ apache_loglevel | default('warn') }}
+    ErrorLog ${APACHE_LOG_DIR}/{{ server_name | default(inventory_hostname) }}.error.log
+    CustomLog ${APACHE_LOG_DIR}/{{ server_name | default(inventory_hostname) }}.access.log combined
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName {{ server_name | default(inventory_hostname) }}
+    DocumentRoot {{ site_root }}
+
+    <Directory {{ site_root }}>
+        Options -Indexes
+        AllowOverride None
+        Require all granted
+    </Directory>
+
+    SSLEngine on
+    SSLCertificateFile    {{ ssl_cert_file | default('/etc/ssl/certs/ssl-cert-snakeoil.pem') }}
+    SSLCertificateKeyFile {{ ssl_key_file | default('/etc/ssl/private/ssl-cert-snakeoil.key') }}
+
+    LogLevel {{ apache_loglevel | default('warn') }}
+    ErrorLog ${APACHE_LOG_DIR}/{{ server_name | default(inventory_hostname) }}.error.log
+    CustomLog ${APACHE_LOG_DIR}/{{ server_name | default(inventory_hostname) }}.access.log combined
+</VirtualHost>

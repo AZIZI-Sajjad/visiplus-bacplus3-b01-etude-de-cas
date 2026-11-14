@@ -1,0 +1,31 @@
+---
+- name: Mettre à jour le cache apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Installer les outils d'administration du serveur {{ customer_name }}
+  ansible.builtin.apt:
+    pkg:
+      - htop
+      - logwatch
+      - cloud-guest-utils
+      - sshpass
+      - rsync
+      - mailutils
+      - dnsutils
+      - ncdu
+      - wget
+      - curl
+      - gpg
+      - sudo
+      - gnutls-bin
+      - ca-certificates
+      - apt-transport-https
+      - dirmngr
+      - gnupg
+      - lsb-release
+      # ACL : tâches "become_user" ; ssl-cert : certificat auto-signé du vhost Apache
+      - acl
+      - ssl-cert
+    state: present

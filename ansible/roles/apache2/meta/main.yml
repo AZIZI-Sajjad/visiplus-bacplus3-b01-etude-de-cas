@@ -1,0 +1,10 @@
+galaxy_info:
+  author: AZIZI Sajjad
+  description: DevOps
+  company: AGORAVITA
+  license: MIT
+
+# Rôles lancés automatiquement AVANT apache2.
+# Ne pas les remettre dans le playbook.
+dependencies:
+  - role: copy_site_files

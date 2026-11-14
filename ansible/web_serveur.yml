@@ -1,0 +1,18 @@
+---
+# ATTENTION : apache2 lance automatiquement copy_site_files avant lui.
+# Cette dépendance est déclarée dans roles/apache2/meta/main.yml.
+#
+# Ordre réel : install-requirements -> copy_site_files -> apache2
+#
+# Pour le vérifier : ansible-playbook site.yml --list-tasks
+
+- name: Configuration générale HomeLab
+  hosts: all
+  become: true
+  vars:
+    site_src_dir: "{{ playbook_dir }}/../files/site/"
+    site_root: /var/www/html/meditrack
+
+  roles:
+    - install-requirements
+    - apache2 # meta (dépendance) : copy_site_files

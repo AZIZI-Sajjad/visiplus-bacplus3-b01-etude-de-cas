@@ -170,6 +170,7 @@ https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/c
 
 https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance.html
 
+https://oneuptime.com/blog/post/2025-12-18-create-ansible-inventory-from-terraform/view
 
 ```
 
@@ -186,8 +187,3 @@ terraform apply tfplan
 terraform show tfplan
 ```
 
-<!-- ## À corriger
-- [ ] Remettre dans le dossier les ressources absentes du dernier plan : VPC, subnet, IGW, route table et son association, SG, EC2, EIP
-- [ ] Remettre `aws_ebs_volume`, `aws_volume_attachment`, `aws_kms_key.main` et `aws_kms_alias`
-- [ ] Garder une seule `data.aws_caller_identity` (`current` ou `aws_caller_identity_ent`)
-- [ ] Corriger aussi le tag `Environment = "production"` de la distribution CloudFront -->
