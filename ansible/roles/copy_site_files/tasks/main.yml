@@ -1,2 +1,14 @@
 ---
 # tasks file for roles/copy_site_files
+
+- name: Copier le contenu du site sur le serveur {{ customer_name }}
+  ansible.builtin.copy:
+    src: "{{ site_src_dir }}"
+    dest: "{{ site_root }}/"
+    # Droits des dossiers (css/, images/)
+    # Sans le x (0644), Apache ne peut pas ouvrir les fichiers -> erreur 403
+    directory_mode: '0755'
+    owner: root
+    group: www-data
+    # Droits des fichiers (html, css, images)
+    mode: '0644'

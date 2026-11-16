@@ -8,50 +8,79 @@ config:
   theme: dark
   themeVariables:
     fontSize: "18px"
-    clusterBkg: "#431407"
-    clusterBorder: "#fdba74"
+    clusterBkg: "#1e1b4b"
+    clusterBorder: "#a5b4fc"
     titleColor: "#f8fafc"
     lineColor: "#cbd5e1"
     edgeLabelBackground: "#1e293b"
 ---
 flowchart LR
-    CF["CloudFront"] -->|HTTPS| IGW
+    USER["Visiteur<br/>navigateur"]
+    ADMIN["Admin<br/>Terraform + Ansible<br/>navigateur"]
 
-    subgraph VPC ["VPC sécurisé 10.0.0.0/16"]
-        IGW["Internet Gateway"]
-        subgraph PUB ["Subnet public 10.0.1.0/24"]
-            subgraph SG ["Security Group<br/>80/443 + SSH admin uniquement"]
-                subgraph EC2 ["EC2"]
-                    WEB["Serveur web — si besoin<br/>Apache ou Nginx"]
-                end
+    subgraph AWS ["Compte AWS"]
+
+        subgraph GLOBAL ["Hors VPC"]
+            subgraph CF ["CloudFront<br/>HTTPS forcé · certificat par défaut"]
+                OAC["OAC"]
+            end
+
+            KMS["Clé KMS<br/>aws_kms_key_ent"]
+
+            subgraph S3 ["Bucket S3 privé<br/>s3-meditrack-ID"]
+                POL["Bucket policy<br/>lecture CloudFront seul"]
+                SSE["SSE-KMS · versioning<br/>accès public bloqué"]
+                OBJ["Fichiers du site"]
             end
         end
-        subgraph PRIV ["Subnet privé 10.0.2.0/24"]
-            NOINET["Aucun accès Internet direct"]
+
+        subgraph REGION ["Région eu-west-3"]
+            subgraph VPC ["VPC 10.0.0.0/16"]
+                IGW["Internet Gateway"]
+                RT["Route 0.0.0.0/0 → IGW"]
+
+                subgraph SUBNET ["Subnet public 10.0.1.0/24 · eu-west-3a"]
+                    subgraph SG ["Security Group<br/>22 + 80 : IP admin · 443 : CloudFront"]
+                        subgraph EC2 ["EC2 t3.micro"]
+                            WEB["Apache + site<br/>configuré par Ansible"]
+                            EBS["EBS chiffré<br/>root + 2 Go"]
+                        end
+                    end
+                end
+            end
+            EIP["Elastic IP"]
         end
     end
 
-    IGW --> EC2
-    EC2 ---|Volume attaché| EBS["Le stockage EBS est chiffré<br/>sur les instances EC2"]
-    EC2 -->|Accès via API S3| S3["Le bucket S3 configuré pour héberger<br/>un site web statique"]
+    USER -->|HTTPS| CF
+    OAC -->|lecture| S3
+    S3 -.->|chiffrement| KMS
+    CF -.->|kms:Decrypt| KMS
+
+    ADMIN -->|terraform apply| AWS
+    ADMIN -->|SSH / Ansible| EIP
+    ADMIN -->|HTTP 80 · test| EIP
+    EIP --- EC2
+    IGW --- RT
+    RT --- SUBNET
 
     classDef edge fill:#2e1065,stroke:#c4b5fd,color:#f8fafc,stroke-width:2px,rx:12,ry:12
     classDef compute fill:#431407,stroke:#fdba74,color:#f8fafc,stroke-width:2px
     classDef server fill:#042f2e,stroke:#5eead4,color:#f8fafc,stroke-width:2px,rx:12,ry:12
     classDef storage fill:#083344,stroke:#67e8f9,color:#f8fafc,stroke-width:2px,rx:12,ry:12
-    classDef vpc fill:#0f172a,stroke:#86efac,color:#f8fafc,stroke-width:2px
-    classDef subnet fill:#14532d,stroke:#86efac,color:#f8fafc,stroke-width:2px
-    classDef sg fill:#450a0a,stroke:#fca5a5,color:#f8fafc,stroke-width:2px,stroke-dasharray:5 5
-    classDef net fill:#1e293b,stroke:#86efac,color:#f8fafc,stroke-width:2px,rx:12,ry:12
+    classDef security fill:#450a0a,stroke:#fca5a5,color:#f8fafc,stroke-width:2px,rx:12,ry:12
+    classDef network fill:#1e293b,stroke:#94a3b8,color:#f8fafc,stroke-width:2px,rx:12,ry:12
+    classDef actor fill:#0f172a,stroke:#f8fafc,color:#f8fafc,stroke-width:2px,rx:20,ry:20
+
     class CF edge
     class EC2 compute
     class WEB server
-    class EBS,S3 storage
-    class VPC vpc
-    class PUB,PRIV subnet
-    class SG sg
-    class IGW,NOINET net
-    linkStyle default stroke:#cbd5e1,stroke-width:2px,color:#f8fafc
+    class EBS,OBJ storage
+    class S3 storage
+    class OAC,POL,SSE,KMS,SG security
+    class IGW,RT,EIP network
+    class USER,ADMIN actor
+    linkStyle default stroke:#cbd5e1,stroke-width:2px
 ```
 
 
@@ -76,27 +105,6 @@ flowchart LR
     classDef infra fill:#431407,stroke:#fdba74,color:#f8fafc,rx:10,ry:10
     class APPLY,ANSIBLE command
     class AWS,WEB infra
-```
-
-# <span style="color:green; font-weight:bold">CloudFront & EC2</span>
-
-```mermaid
-flowchart LR
-    U["Utilisateur"] -->|"1. https://dxxxx.cloudfront.net"| CF["CloudFront"]
-    CF -->|"2. Requête vers l'origine<br/>ec2-15-188-xx-xx.eu-west-3.compute.amazonaws.com"| EC2["EC2<br/>Nginx"]
-    EC2 -->|"3. Page HTML"| CF
-    CF -->|"4. Réponse + mise en cache"| U
-
-    NOTE["EC2 est défini comme l'Origine de CloudFront
-    =
-    serveur où CloudFront<br/>va chercher le contenu à servir"]
-    NOTE -.- EC2
-
-    classDef note fill:#fef3c7,stroke:#f59e0b,color:#000,stroke-dasharray:5 5
-    class NOTE note
-    
-    TXT["Dans le VPC, il faut activer le DNS dnas VPC avec : 
-    enable_dns_hostnames = true.<br/>Sans cette option, l'EC2 n'a pas de nom DNS public (ec2-xx-xx...amazonaws.com),<br/>et CloudFront n'accepte pas une IP comme origine.<br/><br/>enable_dns_support est déjà à true par défaut, rien à faire dessus.<br/><br/>Pour l'origine S3, l'option ne sert à rien."]
 ```
 
 
@@ -189,3 +197,16 @@ https://oneuptime.com/blog/post/2026-02-12-kms-with-ebs-volume-encryption/view
 ```
 
 
+```bash
+cd visiplus-bacPlus3-b01-etude-de-cas
+mkdir logs
+terraform -chdir=terraform plan -var-file=aws.tfvars -out=tfplan
+ls -al terraform/tfplan
+terraform -chdir=terraform apply tfplan | tee logs/terraform-apply.log
+
+nano -c ansible/inventory.ini
+ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml --syntax-check
+ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml --check
+
+terraform -chdir=terraform destroy  -var-file=aws.tfvars -auto-approve
+```

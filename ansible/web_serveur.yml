@@ -11,7 +11,8 @@
   become: true
   vars:
     site_src_dir: "{{ playbook_dir }}/../files/site/"
-    site_root: /var/www/html/meditrack
+    site_root: /var/www/html/{{ customer_name }}
+    # customer_name : MediTrack
 
   roles:
     - install-requirements

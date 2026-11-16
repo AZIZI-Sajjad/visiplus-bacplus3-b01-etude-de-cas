@@ -25,7 +25,6 @@
       - dirmngr
       - gnupg
       - lsb-release
-      # ACL : tâches "become_user" ; ssl-cert : certificat auto-signé du vhost Apache
       - acl
       - ssl-cert
     state: present

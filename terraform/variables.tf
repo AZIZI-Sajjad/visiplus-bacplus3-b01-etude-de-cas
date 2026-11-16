@@ -11,7 +11,6 @@ variable "var_file_index_html" {
   type        = string
   description = "Site files Location - Utilisée dans s3.tf"
   default     = "../files/site"
-  # default     = "../files/site"
 }
 
 # cdn s3 ec2 : Crrate variable environment
@@ -52,6 +51,13 @@ variable "var_https_port" {
   type        = string
   description = "HTTPS port 443 - les ports de l'application web"
   default     = "443"
+}
+
+# Crrate variable var_http_port
+variable "var_http_port" {
+  type        = string
+  description = "HTTPS port 80 - les ports de l'application web"
+  default     = "80"
 }
 
 # Crrate variable cidr_block

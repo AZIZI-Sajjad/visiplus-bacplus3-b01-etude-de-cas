@@ -3,7 +3,10 @@
 ${name} ansible_host=${ip}
 %{ endfor ~}
 
-[all:vars]
+[webservers:vars]
+customer_name=${customer_name}
 ansible_user=ubuntu
+
+[all:vars]
 ansible_ssh_private_key_file=${var_ssh_private_key_path}
 ansible_ssh_common_args='-o StrictHostKeyChecking=no'

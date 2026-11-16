@@ -4,6 +4,7 @@ locals {
   # replace : Remplacer les caractères : ICI : "_", "-"
   # Nom du bucket S3 doit être unique dan sle monde 
   lcl_s3_bucket_name       = lower(replace("${var.var_s3_bucket_name}-${var.var_customer_name}-${data.aws_caller_identity.aws_caller_identity_ent.id}", "_", "-"))
+  lcl_customer_name       = lower("${var.var_customer_name}")
   lcl_suffix_name          = "${var.var_ec2_name}-${var.var_customer_name}"
   lcl_vpc_name             = "${var.var_vpc_name}-${var.var_customer_name}"
   lcl_ec2_name             = "${var.var_ec2_name}-${var.var_customer_name}"

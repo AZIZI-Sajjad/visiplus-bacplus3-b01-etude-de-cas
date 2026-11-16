@@ -108,8 +108,11 @@ curl -IL https://$(terraform output -raw output_bucket_name).s3.eu-west-3.amazon
 
 curl -IL http://$(terraform output -raw output_cloudfront_url)
 curl -IL https://$(terraform output -raw output_cloudfront_url)
-ssh -i ~/.ssh/aws-ci-cd-deploy ubuntu@51.44.43.251
+
+
 ssh -i ~/.ssh/aws-ci-cd-deploy ubuntu@$(terraform output -raw output_ec2_eip)
+curl -IL http://$(terraform output -raw output_ec2_eip)
+curl -IL https://$(terraform output -raw output_ec2_eip)
 
 # Vérifier que les volumes sont chffrés
 aws ec2 describe-volumes \
@@ -186,4 +189,5 @@ terraform plan -var-file=aws.tfvars -out=tfplan
 terraform apply tfplan
 terraform show tfplan
 ```
+
 

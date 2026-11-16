@@ -1,4 +1,11 @@
 ---
+
+- name: Installer le service apache2 sur le serveur {{ customer_name }}
+  ansible.builtin.apt:
+    pkg:
+      - apache2
+    state: present
+
 - name: Déployer le vhost Apache du site statique {{ customer_name }}
   ansible.builtin.template:
     src: "{{ item }}.conf.j2"
@@ -7,6 +14,6 @@
     group: root
     mode: "0644"
   loop:
-    - ssl-prod-spa
+    - site-prod
   # when: domain is defined
-  notify: reload apache
+  notify: Restart service apache2
