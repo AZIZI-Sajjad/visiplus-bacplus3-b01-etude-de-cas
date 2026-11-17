@@ -1,4 +1,5 @@
-# Créer le bucket (nom unique au niveau mondial)
+# Bucket S3 qui stocke les fichiers du site. Son nom est unique dans le monde,
+# et force_destroy permet de le supprimer au destroy même s'il contient encore des fichiers.
 resource "aws_s3_bucket" "aws_s3_bucket_ent" {
   bucket        = local.lcl_s3_bucket_name
   force_destroy = true
@@ -9,7 +10,8 @@ resource "aws_s3_bucket" "aws_s3_bucket_ent" {
   }
 }
 
-# Bloquer tout accès public au bucket
+# Bloque tout accès public au bucket : seul CloudFront pourra lire les fichiers,
+# grâce à la bucket policy plus bas.
 resource "aws_s3_bucket_public_access_block" "aws_s3_bucket_public_access_block_ent" {
   bucket                  = aws_s3_bucket.aws_s3_bucket_ent.id
   block_public_acls       = true
@@ -18,7 +20,7 @@ resource "aws_s3_bucket_public_access_block" "aws_s3_bucket_public_access_block_
   restrict_public_buckets = true
 }
 
-# Activer le chiffrement du bucket (SSE-S3 ou ta clé KMS)
+# Chiffre par défaut tous les fichiers du bucket avec la clé KMS du projet.
 resource "aws_s3_bucket_server_side_encryption_configuration" "encrypt_s3_bucket" {
   bucket = aws_s3_bucket.aws_s3_bucket_ent.id
 
@@ -30,7 +32,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "encrypt_s3_bucket
   }
 }
 
-# Activer le versioning (optionnel, mais utile à valoriser pour la question 5)
+# Garde les anciennes versions de chaque fichier : un fichier écrasé ou supprimé
+# par erreur reste récupérable.
 resource "aws_s3_bucket_versioning" "aws_s3_bucket_versioning_ent" {
   bucket = aws_s3_bucket.aws_s3_bucket_ent.id
   versioning_configuration {
@@ -38,21 +41,19 @@ resource "aws_s3_bucket_versioning" "aws_s3_bucket_versioning_ent" {
   }
 }
 
-# Prévoir l'upload des fichiers du site (`index.html`, CSS, images) avec le bon `content_type`
+# Envoie tous les fichiers du dossier du site dans le bucket, avec le bon type MIME.
+# Le chiffrement doit être actif avant l'envoi, d'où le depends_on.
 resource "aws_s3_object" "site_files" {
-  depends_on  = [aws_s3_bucket_server_side_encryption_configuration.encrypt_s3_bucket]
-  for_each    = fileset(var.var_file_index_html, "**")
-  bucket      = aws_s3_bucket.aws_s3_bucket_ent.id
-  key         = each.value
-  source      = "${var.var_file_index_html}/${each.value}"
-  source_hash = filemd5("${var.var_file_index_html}/${each.value}")
-  # AVEC LOCALS
+  depends_on   = [aws_s3_bucket_server_side_encryption_configuration.encrypt_s3_bucket]
+  for_each     = fileset(var.var_file_index_html, "**")
+  bucket       = aws_s3_bucket.aws_s3_bucket_ent.id
+  key          = each.value
+  source       = "${var.var_file_index_html}/${each.value}"
+  source_hash  = filemd5("${var.var_file_index_html}/${each.value}")
   content_type = lookup(local.mime_types, lower(regex("\\.([^.]+)$", each.value)[0]), "application/octet-stream")
-  # SANS LOCALS
-  # content_type = "text/html"
 }
 
-# Ajouter une bucket policy qui autorise uniquement cette distribution à lire le bucket
+# Autorise uniquement la distribution CloudFront du projet à lire les fichiers du bucket.
 resource "aws_s3_bucket_policy" "aws_s3_bucket_policy_ent" {
   bucket = aws_s3_bucket.aws_s3_bucket_ent.id
 

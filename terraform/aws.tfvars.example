@@ -1,13 +1,16 @@
-# NE JAMAIS COMITTER CE FICHIER Dans Git -> À mettre dans .gitignore -> ajouter cette ligne dans .gitignore:
-# *.tfvars
+# Fichier de variables personnelles : ne jamais le committer dans Git.
+# Ajouter la ligne "*.tfvars" dans .gitignore et ne versionner que aws.tfvars.example.
 
-access_key="ACCESS_KEY"
-secret_key="SECRET_KEY"
+# Identifiants de l'utilisateur IAM utilisé par Terraform.
+access_key = "ACCESS_KEY"
+secret_key = "SECRET_KEY"
 
-# Région : Paris
+# Région AWS où l'infrastructure est déployée (Paris).
 aws_region = "eu-west-3"
 
-# curl https://ifconfig.me
-saz_ip = "MON_IP_PULIQUE/32"
+# Ton IP publique en /32, seule autorisée en SSH sur l'EC2.
+# Pour la connaître : curl https://ifconfig.me
+saz_ip = "MON_IP_PUBLIQUE/32"
 
-environment="prod"
+# Environnement de déploiement, repris dans les tags des ressources.
+environment = "prod"

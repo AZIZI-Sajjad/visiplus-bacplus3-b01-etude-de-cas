@@ -1,155 +1,154 @@
-############## Variables without locals
-# cdn : Crrate variable manage_by
+############## Variables utilisées directement
+
+# Valeur du tag ManagedBy, pour savoir qui gère les ressources.
 variable "var_manage_by" {
   type        = string
-  description = "Manage By - Utilisée dans cdn.tf"
+  description = "Gestionnaire des ressources (tag ManagedBy) - Utilisée dans cdn.tf"
   default     = "saz-terraform"
 }
 
-# s3 : Crrate variable file-index-html
+# Dossier local qui contient les fichiers du site à envoyer dans S3.
 variable "var_file_index_html" {
   type        = string
-  description = "Site files Location - Utilisée dans s3.tf"
+  description = "Dossier local des fichiers du site - Utilisée dans s3.tf"
   default     = "../files/site"
 }
 
-# cdn s3 ec2 : Crrate variable environment
+# Environnement de déploiement, repris dans les tags.
 variable "var_environment" {
   type        = string
-  description = "prod - Utilisée dans cdn.tf & s3.tf & ec2.tf "
+  description = "Environnement (tag Environment) - Utilisée dans cdn.tf et s3.tf"
   default     = "prod "
 }
 
-# Connexion à AWS : Crrate variable access_key
+# Identifiants de l'utilisateur IAM pour se connecter à AWS.
 variable "var_access_key" {
   type        = string
-  description = "Access Key - Utilisée pour la connexion "
+  description = "Access Key - Non utilisée (connexion via le profil AWS CLI)"
 }
 
-# Connexion à AWS : Crrate variable secret_key
 variable "var_secret_key" {
   type        = string
-  description = "Secret Key - Utilisée pour la connexion"
+  description = "Secret Key - Non utilisée (connexion via le profil AWS CLI)"
 }
 
-# Provier : Crrate variable aws_region
+# Région AWS où l'infrastructure est déployée (Paris par défaut).
 variable "var_aws_region" {
   type        = string
-  description = "AWS Region - Utilisée dans le code"
+  description = "Région AWS - Utilisée dans providers.tf"
   default     = "eu-west-3"
 }
 
-# Crrate variable saz_ip
+# Ton IP publique en /32 : seule autorisée en SSH et HTTP sur l'EC2.
 variable "var_saz_ip" {
   type        = string
-  description = "My IP Adresse for SSH - AUtoriser les connexions SSH depuis mon IP Publique"
+  description = "IP publique d'administration en /32 - Utilisée dans security.tf"
   default     = ""
 }
 
-# Crrate variable https_port
+# Port HTTPS du serveur web.
 variable "var_https_port" {
   type        = string
-  description = "HTTPS port 443 - les ports de l'application web"
+  description = "Port HTTPS 443 - Non utilisée"
   default     = "443"
 }
 
-# Crrate variable var_http_port
+# Port HTTP du serveur web, ouvert à ton IP dans le Security Group.
 variable "var_http_port" {
   type        = string
-  description = "HTTPS port 80 - les ports de l'application web"
+  description = "Port HTTP 80 - Utilisée dans security.tf"
   default     = "80"
 }
 
-# Crrate variable cidr_block
+# Plage d'adresses privées de tout le VPC.
 variable "var_cidr_block" {
   type        = string
-  description = "VPC cidr_block - cidr_block: 10.0.0.0/16 # OBLIGATOIRE (Plage privée globale)"
+  description = "Plage d'adresses du VPC - Utilisée dans vpc.tf"
   default     = "10.0.0.0/16"
 }
 
-# Crrate variable subnet_cidr_block
+# Plage d'adresses du subnet public, incluse dans celle du VPC.
 variable "var_subnet_cidr_block" {
   type        = string
-  description = "VPC subnet_cidr_block - Utilisée dans subnets.tf"
+  description = "Plage d'adresses du subnet public - Utilisée dans subnets.tf"
   default     = "10.0.0.0/24"
 }
 
-# Crrate variable availability_zone
+# Zone de disponibilité commune au subnet, à l'EC2 et aux volumes EBS.
 variable "var_availability_zone" {
   type        = string
-  description = "VPC availability_zone - Utilisées dnas subnets.tf"
+  description = "Zone de disponibilité - Utilisée dans subnets.tf et ec2.tf"
   default     = "eu-west-3a"
 }
 
-############## Variables appended by locals
-# Crrate variable cloudfront_oac_n  me
+############## Variables complétées par les locals (nom de base + nom du client)
+
+# Nom de base de l'Origin Access Control CloudFront.
 variable "var_cloudfront_oac_name" {
   type        = string
-  description = "cloudfront OAC Name, appended by locals."
+  description = "Nom de base de l'OAC CloudFront - Utilisée dans locals.tf et cdn.tf"
   default     = "cloudfront-oac"
 }
 
-# Crrate variable s3_bucket_name
+# Préfixe du nom du bucket S3.
 variable "var_s3_bucket_name" {
   type        = string
-  description = "S3 Bucket Name, appended by locals."
+  description = "Préfixe du nom du bucket S3 - Utilisée dans locals.tf"
   default     = "s3"
 }
 
-# Crrate variable customer_name
+# Nom du client, ajouté à la fin du nom de toutes les ressources.
 variable "var_customer_name" {
   type        = string
-  description = "Base Customer Name, appended by locals."
+  description = "Nom du client - Utilisée dans locals.tf"
   default     = "MediTrack"
 }
 
-# Crrate variable vpc_name
+# Nom de base du VPC.
 variable "var_vpc_name" {
   type        = string
-  description = "Base VPC Name, appended by locals."
+  description = "Nom de base du VPC - Utilisée dans locals.tf"
   default     = "VPC"
 }
 
-# Crrate variable ec2_name
+# Nom de base de l'EC2.
 variable "var_ec2_name" {
   type        = string
-  description = "EC2 Name, appended by locals."
+  description = "Nom de base de l'EC2 - Utilisée dans locals.tf"
   default     = "EC2"
 }
 
-# Crrate variable key_name
+# Nom de la paire de clés SSH enregistrée dans AWS.
 variable "var_key_name" {
   type        = string
-  description = "Key Name, Utilisée dans le code terraform"
+  description = "Nom de la paire de clés SSH dans AWS - Utilisée dans ec2.tf"
   default     = "aws-ci-cd-deploy"
 }
 
-
-# Crrate variable var_ssh_private_key_path
+# Chemin de la clé privée SSH sur ton PC, écrit dans l'inventaire Ansible.
 variable "var_ssh_private_key_path" {
   type        = string
-  description = "Key Name, Utilisée pour générer l'invenatire d'Ansible"
+  description = "Chemin local de la clé privée SSH - Utilisée dans ansible.tf"
   default     = "~/.ssh/aws-ci-cd-deploy"
 }
 
-# Crrate variable ec2_hostname
+# Nom d'hôte de base de l'EC2, aussi utilisé comme nom du Security Group.
 variable "var_ec2_hostname" {
   type        = string
-  description = "Key Name, appended by locals."
+  description = "Nom d'hôte de base de l'EC2 - Utilisée dans locals.tf et security.tf"
   default     = "ec2"
 }
 
-# Crrate variable internetGateway_name
+# Nom de base de la passerelle Internet.
 variable "var_internetGateway_name" {
   type        = string
-  description = "Internet Gateway, appended by locals."
+  description = "Nom de base de la passerelle Internet - Utilisée dans locals.tf"
   default     = "internetGateway"
 }
 
-# Crrate variable routing_table_name
+# Nom de base de la table de routage.
 variable "var_routing_table_name" {
   type        = string
-  description = "Routing Table Name, appended by locals."
+  description = "Nom de base de la table de routage - Utilisée dans locals.tf"
   default     = "default-route-table"
 }
-
