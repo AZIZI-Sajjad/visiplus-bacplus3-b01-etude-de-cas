@@ -24,7 +24,7 @@
     removes: /etc/apache2/sites-enabled/000-default.conf
   notify: Restart service apache2
 
-- name: Activer le site {{ inventory_hostname }}-{{ item }}.conf
+- name: Activer le site du serveur {{ inventory_hostname }}
   ansible.builtin.command:
     cmd: a2ensite {{ inventory_hostname }}-{{ item }}.conf
     creates: /etc/apache2/sites-enabled/{{ inventory_hostname }}-{{ item }}.conf
