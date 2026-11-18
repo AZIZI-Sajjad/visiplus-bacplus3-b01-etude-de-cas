@@ -1,4 +1,3 @@
-aws_cloudfront_distribution.websiteaws_cloudfront_distribution.website# Identité qui permet à CloudFront de lire le bucket S3 privé,
 # en signant chaque requête (SigV4) au lieu de rendre le bucket public.
 resource "aws_cloudfront_origin_access_control" "aws_cloudfront_origin_access_control_ent" {
   name                              = local.lcl_cloudfront_oac_name
