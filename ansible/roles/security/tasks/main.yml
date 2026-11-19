@@ -1,0 +1,37 @@
+---
+# tasks file for roles/security
+# Sécurité de base du serveur : un pare-feu (UFW) et une connexion SSH plus stricte.
+
+- name: Installer le pare-feu UFW sur le serveur {{ customer_name }}
+  ansible.builtin.apt:
+    pkg: ufw
+    state: present
+
+# On ouvre SSH (22) et le site web (80) AVANT d'activer le pare-feu,
+# sinon Ansible perd sa connexion au serveur.
+- name: Ouvrir les ports SSH (22) et HTTP (80)
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop:
+    - "22"
+    - "80"
+
+# Tout ce qui n'a pas été ouvert juste au-dessus est bloqué.
+- name: Activer le pare-feu et bloquer le reste
+  community.general.ufw:
+    state: enabled
+    policy: deny
+
+# Plus de connexion en root, plus de mot de passe : on se connecte uniquement avec la clé SSH.
+- name: Interdire la connexion root et les mots de passe en SSH
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-{{ customer_name }}.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart service ssh

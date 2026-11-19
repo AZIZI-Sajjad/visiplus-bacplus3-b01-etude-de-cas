@@ -2,7 +2,7 @@
 # ATTENTION : apache2 lance automatiquement copy_site_files avant lui.
 # Cette dépendance est déclarée dans roles/apache2/meta/main.yml.
 #
-# Ordre réel : install-requirements -> copy_site_files -> apache2
+# Ordre réel : install-requirements -> security -> copy_site_files -> apache2
 #
 # Pour le vérifier : ansible-playbook site.yml --list-tasks
 
@@ -16,4 +16,5 @@
 
   roles:
     - install-requirements
+    - security # pare-feu UFW + SSH par clé uniquement
     - apache2 # meta (dépendance) : copy_site_files
