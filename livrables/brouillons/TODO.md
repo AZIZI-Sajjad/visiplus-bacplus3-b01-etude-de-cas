@@ -119,8 +119,8 @@ aws ec2 describe-volumes \
   --query 'Volumes[].[VolumeId,Size,Encrypted,KmsKeyId]' \
   --output table
 ```
-![alt text](images/image.png)
-![alt text](images/image-1.png)
+![alt text](../../images/image.png)
+![alt text](../../images/image-1.png)
 
 - [x] `https://<url-cloudfront>` affiche le site
 - [x] `http://<url-cloudfront>` redirige vers HTTPS (code 301)

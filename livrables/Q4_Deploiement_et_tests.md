@@ -80,13 +80,13 @@ ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml --syntax-check
 ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml
 ```
 
-Au premier passage, le récapitulatif affiche `ok=9 changed=8 failed=0`. À la fin, le handler redémarre Apache pour prendre en compte le nouveau site.
+Au premier passage, le récapitulatif affiche `ok=14 changed=12 failed=0`. Le rôle `security` ouvre les ports 22 et 80, active UFW et interdit la connexion root et par mot de passe ; à la fin, les handlers redémarrent SSH et Apache.
 
 ![](images/q4-09-ansible-run.png)
 
 ### 2.3 Idempotence
 
-Je relance la même commande. Cette fois, le récapitulatif affiche `changed=0` : le serveur est déjà dans l'état voulu, Ansible n'a rien à modifier.
+Je relance la même commande. Cette fois, le récapitulatif affiche `ok=12 changed=0` : le serveur est déjà dans l'état voulu, Ansible n'a rien à modifier.
 
 ![](images/q4-10-ansible-idempotence.png)
 

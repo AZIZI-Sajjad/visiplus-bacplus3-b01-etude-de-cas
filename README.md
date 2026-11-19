@@ -1,212 +1,100 @@
-# MediTrack 
+# MediTrack Cloud Deployment
 
-# <span style="color:green; font-weight:bold">Schéma de l'infrastructure </span>
+Étude de cas du Bachelor Administrateur système DevOps (Bloc 1) : automatiser le déploiement d'une infrastructure dans le cloud AWS avec Terraform et Ansible.
+
+## Contexte
+
+GreenOps Solutions est une ESN spécialisée dans l'automatisation d'infrastructures sur AWS. Elle accompagne MediTrack, une PME du secteur médical dont le site, MediTrack Online, sert au suivi et à la maintenance du matériel médical des hôpitaux et cliniques en Europe.
+
+Jusqu'ici, MediTrack déployait à la main, avec des retards, des erreurs et une maintenance lourde. Le projet automatise toute la chaîne : Terraform crée l'infrastructure, Ansible configure le serveur web. Les données étant soumises au RGPD et à l'HDS, la sécurité est intégrée dès le code : moindre privilège IAM, chiffrement KMS et HTTPS.
+
+Site en ligne : <https://dpbbw0wk0m5n4.cloudfront.net>
+
+## Schéma technique
 
 ```mermaid
----
-config:
-  theme: dark
-  themeVariables:
-    fontSize: "18px"
-    clusterBkg: "#1e1b4b"
-    clusterBorder: "#a5b4fc"
-    titleColor: "#f8fafc"
-    lineColor: "#cbd5e1"
-    edgeLabelBackground: "#1e293b"
----
 flowchart LR
-    USER["Visiteur<br/>navigateur"]
-    ADMIN["Admin<br/>Terraform + Ansible<br/>navigateur"]
+    USER["Visiteur"]
+    ADMIN["Administrateur<br/>Terraform + Ansible"]
 
-    subgraph AWS ["Compte AWS"]
+    subgraph AWS ["Compte AWS · région eu-west-3 (Paris)"]
+        CF["CloudFront<br/>HTTPS, HTTP redirigé<br/>certificat *.cloudfront.net"]
+        S3["Bucket S3 privé<br/>s3-meditrack-ID<br/>SSE-KMS · versioning"]
+        KMS["Clé KMS<br/>rotation automatique"]
 
-        subgraph GLOBAL ["Hors VPC"]
-            subgraph CF ["CloudFront<br/>HTTPS forcé · certificat par défaut"]
-                OAC["OAC"]
-            end
-
-            KMS["Clé KMS<br/>aws_kms_key_ent"]
-
-            subgraph S3 ["Bucket S3 privé<br/>s3-meditrack-ID"]
-                POL["Bucket policy<br/>lecture CloudFront seul"]
-                SSE["SSE-KMS · versioning<br/>accès public bloqué"]
-                OBJ["Fichiers du site"]
-            end
-        end
-
-        subgraph REGION ["Région eu-west-3"]
-            subgraph VPC ["VPC 10.0.0.0/16"]
-                IGW["Internet Gateway"]
-                RT["Route 0.0.0.0/0 → IGW"]
-
-                subgraph SUBNET ["Subnet public 10.0.1.0/24 · eu-west-3a"]
-                    subgraph SG ["Security Group<br/>22 + 80 : IP admin · 443 : CloudFront"]
-                        subgraph EC2 ["EC2 t3.micro"]
-                            WEB["Apache + site<br/>configuré par Ansible"]
-                            EBS["EBS chiffré<br/>root + 2 Go"]
-                        end
-                    end
+        subgraph VPC ["VPC 10.0.0.0/16"]
+            IGW["Internet Gateway"]
+            subgraph SUBNET ["Subnet public 10.0.0.0/24 · eu-west-3a"]
+                subgraph SG ["Security Group : 22 et 80 depuis l'IP admin uniquement"]
+                    EC2["EC2 t3.micro Ubuntu 24.04<br/>Apache + UFW<br/>EBS chiffrés"]
                 end
             end
-            EIP["Elastic IP"]
         end
+        EIP["Elastic IP"]
     end
 
     USER -->|HTTPS| CF
-    OAC -->|lecture| S3
+    CF -->|OAC, requêtes signées| S3
     S3 -.->|chiffrement| KMS
-    CF -.->|kms:Decrypt| KMS
-
+    EC2 -.->|chiffrement des disques| KMS
     ADMIN -->|terraform apply| AWS
     ADMIN -->|SSH / Ansible| EIP
-    ADMIN -->|HTTP 80 · test| EIP
     EIP --- EC2
-    IGW --- RT
-    RT --- SUBNET
-
-    classDef edge fill:#2e1065,stroke:#c4b5fd,color:#f8fafc,stroke-width:2px,rx:12,ry:12
-    classDef compute fill:#431407,stroke:#fdba74,color:#f8fafc,stroke-width:2px
-    classDef server fill:#042f2e,stroke:#5eead4,color:#f8fafc,stroke-width:2px,rx:12,ry:12
-    classDef storage fill:#083344,stroke:#67e8f9,color:#f8fafc,stroke-width:2px,rx:12,ry:12
-    classDef security fill:#450a0a,stroke:#fca5a5,color:#f8fafc,stroke-width:2px,rx:12,ry:12
-    classDef network fill:#1e293b,stroke:#94a3b8,color:#f8fafc,stroke-width:2px,rx:12,ry:12
-    classDef actor fill:#0f172a,stroke:#f8fafc,color:#f8fafc,stroke-width:2px,rx:20,ry:20
-
-    class CF edge
-    class EC2 compute
-    class WEB server
-    class EBS,OBJ storage
-    class S3 storage
-    class OAC,POL,SSE,KMS,SG security
-    class IGW,RT,EIP network
-    class USER,ADMIN actor
-    linkStyle default stroke:#cbd5e1,stroke-width:2px
+    IGW --- SUBNET
 ```
 
+Le site est publié par CloudFront, qui lit les fichiers dans un bucket S3 privé : seul CloudFront y a accès. L'instance EC2 héberge une seconde copie du même site sous Apache ; elle n'est joignable que depuis l'IP d'administration.
 
-# <span style="color:green; font-weight:bold">Process du déploiment </span>
+## Déploiement
 
 ```mermaid
----
-config:
-  theme: dark
-  themeVariables:
-    fontSize: "18px"
----
 flowchart LR
-    APPLY["<b>1 · Terraform</b><br/>Créer l’infrastructure<br/><br/>terraform init<br/>terraform plan<br/>terraform apply"]
-    AWS["<b>Infrastructure AWS créée</b><br/>CloudFront · EC2 · EBS · S3"]
-    ANSIBLE["<b>2 · Ansible</b><br/>Configurer le serveur web<br/><br/>ansible-playbook -i inventory.ini web.yml"]
-    WEB["<b>Serveur web prêt</b><br/>EC2 · Apache ou Nginx installé et démarré"]
-
-    APPLY --> AWS --> ANSIBLE --> WEB
-
-    classDef command fill:#083344,stroke:#67e8f9,color:#f8fafc,stroke-width:2px,rx:10,ry:10
-    classDef infra fill:#431407,stroke:#fdba74,color:#f8fafc,rx:10,ry:10
-    class APPLY,ANSIBLE command
-    class AWS,WEB infra
+    T["Terraform<br/>init · plan · apply"] --> I["Infrastructure AWS<br/>+ inventaire Ansible généré"]
+    I --> A["Ansible<br/>ansible-playbook"] --> W["Serveur web configuré<br/>site en ligne"]
 ```
-
-
-
-
-##### <span style="color:#e6b800; font-weight:bold">VPC ➔ Subnet / IGW ➔ Route ➔ Association</span>
-
-- [x] 1. Créer le VPC 
-- [X] 2. Créer l'Internet Gateway et l'attacher au VPC
-- [x] 3. Créer le subnet public
-- [x] 4. Créer la table de routage 0.0.0.0/0 → IGW et l'associer au subnet public
-- [x] 5. Créer le Security Group HTTPS (443)
-- [x] 6. Créer l'EC2 dans le subnet public, avec une IP publique
-- [ ] 7. Créer CloudFront avec le DNS public de l'EC2 comme origine
-
-
-
-
-## <span style="color:#e6b800; font-weight:bold">CloudFront + EC2 en origine (Terraform)</span>
-
-- [x] 1. Provider `us-east-1` aliasé si domaine perso.
-- [x] 2. EC2 publique, serveur web et Elastic IP.
-- [x] 3. Security group : 80/443 ouverts seulement à la prefix list CloudFront.
-- [ ] 4. Origine : DNS public de l'EC2 (pas d'IP).
-- [ ] 5. Distribution : `origin` (`custom_origin_config`), `default_cache_behavior`, `restrictions`, `viewer_certificate`.
-- [ ] 6. Optionnel : certificat ACM us-east-1 et alias Route 53.
-- [ ] 7. Output du `domain_name` de la distribution, `apply`, test `curl`.
-
-
-# <span style="color:#e6b800; font-weight:bold">10-11-2026 : </span>
-## À corriger
-
-- [x] 1. Mettre le SG dans aws_vpc.main et supprimer data.aws_vpc.default
-- [x] 2. Aligner le port du SG sur le protocole de l'origine CloudFront (80 si http-only), une seule règle prefix list par SG
-- [x] 3. Corriger les descriptions du SG et renommer le SG (nom actuel : ec2)
-- [x] 4. Renommer l'EIP load-balancer
-
-## À ajouter à l'EC2
-
-- [ ] 5. EBS chiffré
-- [ ] 6. IMDSv2
-- [ ] 7. Rôle IAM + instance profile
-
-## À créer
-
-- [ ] 8. Distribution CloudFront avec le DNS de l'EIP comme origine
-- [ ] 9. Bucket S3 privé : Block Public Access, chiffrement, versioning
-- [ ] 10. Upload des fichiers du site
-- [ ] 11. OAC + origine S3 dans CloudFront
-- [ ] 12. Bucket policy limitée à CloudFront
-- [ ] 13. Outputs : URL CloudFront, IP et DNS de l'EIP
-
-#### <span style="color:gray; font-weight:bold">Références</span>
-```
-https://cloudonaut.io/cloudfront-prefix-list-security-group/
-
-https://kenzo0107.github.io/en/2022/02/10/cloudfront-managed-prefix/
-
-https://oneuptime.com/blog/post/2026-02-12-prefix-lists-security-group-management/view
-
-https://medium.com/globant/cdn-automation-with-aws-cloudfront-and-terraform-446060c013a7
-
-https://github.com/chinmayto/terraform-aws-cloudfront-ec2
-
-https://oneuptime.com/blog/post/2026-02-23-create-cloudfront-distribution-alb-origin-terraform/view
-
-
-https://medium.com/@solanki.kishan007/terraform-vpc-with-public-and-privet-subnet-da9ff218fe99
-
-https://blog.alphorm.com/configurer-passerelle-internet-aws-vpc
-
-
-https://howto.novalagung.com/terraform-aws-ec2-internet-gateway-ssh
-
-
-https://aws.amazon.com/fr/blogs/networking-and-content-delivery/limit-access-to-your-origins-using-the-aws-managed-prefix-list-for-amazon-cloudfront/
-
-
-https://mermaid.ai/app/projects/b7637bb4-6230-4a0b-aa5c-1e4d83587fff/diagrams/1ee4f3bb-88af-4794-b4ae-89d4ad8a69aa/edit
-
-https://registry.terraform.io/modules/terraform-aws-modules/cloudfront/aws/latest
-
-https://cloudonaut.io/cloudfront-prefix-list-security-group/
-
-https://oneuptime.com/blog/post/2026-02-23-how-to-implement-encryption-at-rest-with-terraform/view
-
-https://oneuptime.com/blog/post/2026-02-12-kms-with-ebs-volume-encryption/view
-
-
-```
-
 
 ```bash
-cd visiplus-bacPlus3-b01-etude-de-cas
-mkdir logs
+terraform -chdir=terraform init
+cp terraform/aws.tfvars.example terraform/aws.tfvars    # puis remplir les valeurs
 terraform -chdir=terraform plan -var-file=aws.tfvars -out=tfplan
-ls -al terraform/tfplan
-terraform -chdir=terraform apply tfplan | tee logs/terraform-apply.log
+terraform -chdir=terraform apply tfplan
 
-nano -c ansible/inventory.ini
-ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml --syntax-check
-ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml --check
+ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml
 
-terraform -chdir=terraform destroy  -var-file=aws.tfvars -auto-approve
+# quand l'environnement ne sert plus
+terraform -chdir=terraform destroy -var-file=aws.tfvars -auto-approve
 ```
+
+## Organisation du dépôt
+
+```
+.
+├── terraform/        infrastructure AWS (VPC, S3, CloudFront, EC2, KMS)
+├── ansible/          configuration du serveur (Apache, site, UFW, SSH)
+├── files/site/       site statique MediTrack Online
+├── files/aws/        politique IAM de l'utilisateur de déploiement
+├── images/           captures des tests
+└── livrables/        documents de l'étude de cas
+```
+
+## Livrables
+
+Les documents finaux se trouvent à la racine de [`livrables/`](livrables/).
+
+| Document | Contenu |
+|---|---|
+| [Feuille de travail (PDF)](<livrables/FT_Etude de cas GreenOps Solutions - AZIZI Sajjad.pdf>) | Copie rendue à l'école : réponses aux 5 questions avec les captures |
+| [Feuille de travail (Word)](<livrables/FT_Etude de cas GreenOps Solutions - AZIZI Sajjad.docx>) | Version modifiable de la copie |
+| [00_Synthese.md](livrables/00_Synthese.md) | Contexte, démarche, résultats et architecture |
+| [Q1_Environnement_et_IAM.md](livrables/Q1_Environnement_et_IAM.md) | Installation de Terraform, AWS CLI et Ansible, utilisateur IAM au moindre privilège |
+| [Q2_Terraform.md](livrables/Q2_Terraform.md) | Explication du code Terraform |
+| [Q3_Ansible.md](livrables/Q3_Ansible.md) | Explication du playbook et des rôles Ansible |
+| [Q4_Deploiement_et_tests.md](livrables/Q4_Deploiement_et_tests.md) | Déploiement complet, sorties et tests d'accès |
+| [Q5_Securite_et_conformite.md](livrables/Q5_Securite_et_conformite.md) | IAM, chiffrement, TLS, RGPD et HDS |
+| [Rapport_MediTrack_GreenOps.pdf](livrables/Rapport_MediTrack_GreenOps.pdf) | Les documents Markdown réunis en un PDF |
+
+Les autres dossiers de `livrables/` :
+
+- [`livrables/docs/`](livrables/docs/) : l'énoncé de l'étude de cas ;
+- [`livrables/images/`](livrables/images/) : les captures utilisées dans les documents ;
+- [`livrables/brouillons/`](livrables/brouillons/) : notes de travail, checklist, TODO, ancien README et modèle de la feuille de travail.

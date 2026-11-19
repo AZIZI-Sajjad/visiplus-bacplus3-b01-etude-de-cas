@@ -67,6 +67,6 @@ sudo ufw status verbose                                       # deny (incoming),
 
 ## 8. Capitalisation
 
-Pour l'équipe GreenOps Solutions, tout est réuni dans le dépôt GitHub <https://github.com/AZIZI-Sajjad/visiplus-bacplus3-b01-etude-de-cas> : le code Terraform et Ansible commenté, le site statique (`files/site/`), le `README.md` avec le schéma et l'ordre de déploiement, le `CHECKLIST.md` avec les commandes de test, et ce dossier de livrables.
+Pour l'équipe GreenOps Solutions, tout est réuni dans le dépôt GitHub <https://github.com/AZIZI-Sajjad/visiplus-bacplus3-b01-etude-de-cas> : le code Terraform et Ansible commenté, le site statique (`files/site/`), le `README.md` avec le schéma, l'ordre de déploiement et les commandes, et le dossier `livrables/`.
 
 Pour redéployer, il suffit de reprendre la Question 4 : `init`, `plan`, `apply`, puis `ansible-playbook`. On lance `destroy` quand l'environnement ne sert plus.
