@@ -8,6 +8,9 @@ resource "local_file" "ansible_inventory" {
     var_ssh_private_key_path = var.var_ssh_private_key_path
     # Nom du client, transmis à Ansible comme variable de groupe.
     customer_name = local.lcl_customer_name
+    # IP d'administration (la même que pour le Security Group), seule autorisée
+    # par UFW en SSH et HTTP.
+    admin_ip = var.var_saz_ip
   })
   # Le fichier est écrit directement dans le dossier Ansible.
   filename = "${path.module}/../ansible/inventory.ini"

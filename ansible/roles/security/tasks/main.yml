@@ -7,11 +7,13 @@
     pkg: ufw
     state: present
 
-# On ouvre SSH (22) et le site web (80) AVANT d'activer le pare-feu,
+# On ouvre SSH (22) et le site web (80), uniquement depuis l'IP d'administration
+# (admin_ip, écrite par Terraform dans inventory.ini), AVANT d'activer le pare-feu,
 # sinon Ansible perd sa connexion au serveur.
 - name: Ouvrir les ports SSH (22) et HTTP (80)
   community.general.ufw:
     rule: allow
+    from_ip: "{{ admin_ip }}"
     port: "{{ item }}"
     proto: tcp
   loop:

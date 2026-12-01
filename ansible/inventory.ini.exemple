@@ -1,0 +1,20 @@
+# Exemple d'inventaire Ansible.
+#
+# Le vrai fichier, ansible/inventory.ini, est généré automatiquement par Terraform
+# à chaque "terraform apply" (voir terraform/ansible.tf et
+# terraform/templates/inventory.tftpl). Il n'y a rien à copier ni à remplir à la main.
+#
+# <Elastic IP> est remplacée par l'adresse IP publique de l'EC2.
+# <IP admin>/32 est remplacée par var_saz_ip : c'est la seule IP autorisée par UFW.
+
+[webservers]
+ec2-MediTrack ansible_host=<Elastic IP>
+
+[webservers:vars]
+customer_name=meditrack
+admin_ip=<IP admin>/32
+ansible_user=ubuntu
+
+[all:vars]
+ansible_ssh_private_key_file=~/.ssh/aws-ci-cd-deploy
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'

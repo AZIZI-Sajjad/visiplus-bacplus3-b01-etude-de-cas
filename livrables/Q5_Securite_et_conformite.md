@@ -42,7 +42,7 @@ Les fichiers du site appartiennent à `root`. Apache, qui tourne sous `www-data`
 
 ## 5. Tester avant de déployer
 
-Aucune modification ne part en production sans contrôle. Côté Terraform, je relis le plan enregistré avec `-out=tfplan` avant de l'appliquer. Côté Ansible, je passe d'abord `--syntax-check`, puis `--check`. Après l'exécution, un second passage du playbook doit afficher `changed=0`.
+Aucune modification ne part en production sans contrôle. Côté Terraform, je relis le plan enregistré avec `-out=tfplan` avant de l'appliquer. Côté Ansible, je passe d'abord `--syntax-check`. Après l'exécution, un second passage du playbook doit afficher `changed=0`.
 
 ## 6. RGPD et HDS
 

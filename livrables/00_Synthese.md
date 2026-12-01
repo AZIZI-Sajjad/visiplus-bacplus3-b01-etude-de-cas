@@ -16,7 +16,7 @@ J'ai terminé par les tests d'accès et la documentation des mesures de sécurit
 
 ## Résultats
 
-Le site est en ligne à l'adresse <https://dpbbw0wk0m5n4.cloudfront.net>.
+Le site est en ligne à l'adresse <https://d1ncprb7xvy6st.cloudfront.net>.
 
 Terraform a créé les 29 ressources prévues sans erreur. Le playbook Ansible s'exécute sans échec et ne modifie plus rien quand on le relance (`changed=0`). Le site n'est accessible qu'en HTTPS : les requêtes HTTP sont redirigées. Le bucket et les disques de l'EC2 sont chiffrés avec une clé KMS dont la rotation est automatique. Le bucket n'est lisible que par CloudFront, et l'EC2 n'est joignable que depuis mon IP d'administration.
 

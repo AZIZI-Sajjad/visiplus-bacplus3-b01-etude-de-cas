@@ -8,7 +8,7 @@ GreenOps Solutions est une ESN spécialisée dans l'automatisation d'infrastruct
 
 Jusqu'ici, MediTrack déployait à la main, avec des retards, des erreurs et une maintenance lourde. Le projet automatise toute la chaîne : Terraform crée l'infrastructure, Ansible configure le serveur web. Les données étant soumises au RGPD et à l'HDS, la sécurité est intégrée dès le code : moindre privilège IAM, chiffrement KMS et HTTPS.
 
-Site en ligne : <https://dpbbw0wk0m5n4.cloudfront.net>
+Site en ligne : <https://d1ncprb7xvy6st.cloudfront.net>
 
 ## Schéma technique
 

@@ -1,6 +1,6 @@
 # Question 4 – Déploiement, mise en production et test d'accessibilité
 
-Le site est en ligne à l'adresse <https://dpbbw0wk0m5n4.cloudfront.net>.
+Le site est en ligne à l'adresse <https://d1ncprb7xvy6st.cloudfront.net>.
 
 Toutes les commandes se lancent depuis la racine du projet :
 
@@ -60,7 +60,7 @@ terraform -chdir=terraform apply tfplan | tee logs/terraform-apply.log
 
 ![](images/q4-06-apply-debut.png)
 
-Les 29 ressources sont créées (`Apply complete! Resources: 29 added, 0 changed, 0 destroyed`). Terraform affiche ensuite les trois sorties : le bucket `s3-meditrack-958523344456`, l'adresse CloudFront `dpbbw0wk0m5n4.cloudfront.net` et l'IP de l'EC2, `35.180.95.107`.
+Les 29 ressources sont créées (`Apply complete! Resources: 29 added, 0 changed, 0 destroyed`). Terraform affiche ensuite les trois sorties : le bucket `s3-meditrack-958523344456`, l'adresse CloudFront `d1ncprb7xvy6st.cloudfront.net` et l'IP de l'EC2, `13.37.12.210`.
 
 ![](images/q4-07-apply-fin-outputs.png)
 
@@ -94,7 +94,7 @@ Je relance la même commande. Cette fois, le récapitulatif affiche `ok=12 chang
 
 ### 3.1 Le site via CloudFront
 
-`https://dpbbw0wk0m5n4.cloudfront.net` affiche le site MediTrack Online. La connexion est chiffrée par le certificat de CloudFront.
+`https://d1ncprb7xvy6st.cloudfront.net` affiche le site MediTrack Online. La connexion est chiffrée par le certificat de CloudFront.
 
 ![](images/q4-11-site-cloudfront-https.png)
 
@@ -103,13 +103,13 @@ Je relance la même commande. Cette fois, le récapitulatif affiche `ok=12 chang
 La distribution est configurée en `redirect-to-https` : une requête en HTTP reçoit un code `301`, qui renvoie le navigateur vers la même adresse en HTTPS. Je le vérifie avec `curl` :
 
 ```bash
-curl -IL http://dpbbw0wk0m5n4.cloudfront.net    # 301, puis 200 en HTTPS
-curl -IL https://dpbbw0wk0m5n4.cloudfront.net   # 200
+curl -IL http://d1ncprb7xvy6st.cloudfront.net    # 301, puis 200 en HTTPS
+curl -IL https://d1ncprb7xvy6st.cloudfront.net   # 200
 ```
 
 ### 3.3 Le serveur web de l'EC2
 
-Depuis mon poste, `http://35.180.95.107` affiche le même site, servi cette fois par Apache.
+Depuis mon poste, `http://13.37.12.210` affiche le même site, servi cette fois par Apache.
 
 ![](images/q4-12-site-ec2-http.png)
 
@@ -119,7 +119,7 @@ En HTTPS, en revanche, l'EC2 ne répond pas (`ERR_TIMED_OUT`), car le port 443 n
 
 ## 4. Suppression de l'infrastructure
 
-Une fois les tests et les captures terminés, je supprime l'infrastructure pour ne pas payer de ressources inutiles :
+Après la validation du projet, l'infrastructure pourra être supprimée avec cette commande :
 
 ```bash
 terraform -chdir=terraform destroy -var-file=aws.tfvars -auto-approve

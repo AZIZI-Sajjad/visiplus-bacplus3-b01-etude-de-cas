@@ -65,9 +65,8 @@ Côté SSH, le rôle dépose le fichier `/etc/ssh/sshd_config.d/10-meditrack.con
 
 Le playbook utilise des modules Ansible (`apt`, `template`, `copy`, `ufw`) plutôt que des commandes shell. Les deux seules commandes, `a2dissite` et `a2ensite`, ne se relancent pas grâce à `removes` et `creates`. Résultat : un second passage n'affiche aucun changement (`changed=0`).
 
-Avant de lancer le playbook pour de bon, je vérifie la syntaxe et je fais un essai à blanc :
+Avant de lancer le playbook pour de bon, je vérifie la syntaxe :
 
 ```bash
 ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml --syntax-check
-ansible-playbook -i ansible/inventory.ini ansible/web_serveur.yml --check
 ```

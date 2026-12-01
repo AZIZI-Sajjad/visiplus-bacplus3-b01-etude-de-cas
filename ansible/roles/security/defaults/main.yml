@@ -1,0 +1,10 @@
+---
+# defaults file for roles/security
+# admin_ip : IP d'administration (IPv4 en /32), seule autorisée par UFW en SSH et HTTP.
+# La valeur écrite par Terraform dans inventory.ini est prioritaire.
+# Si elle n'y est pas, elle est lue dans terraform/aws.tfvars (var_saz_ip).
+# Si elle est introuvable ou mal écrite, le playbook s'arrête sans ouvrir de port.
+admin_ip: >-
+  {{ lookup('ansible.builtin.file', playbook_dir ~ '/../terraform/aws.tfvars')
+     | regex_findall('(?m)^\s*var_saz_ip\s*=\s*"(\d{1,3}(?:\.\d{1,3}){3}/32)"')
+     | first }}
