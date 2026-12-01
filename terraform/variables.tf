@@ -21,17 +21,6 @@ variable "var_environment" {
   default     = "prod "
 }
 
-# Identifiants de l'utilisateur IAM pour se connecter à AWS.
-variable "var_access_key" {
-  type        = string
-  description = "Access Key - Non utilisée (connexion via le profil AWS CLI)"
-}
-
-variable "var_secret_key" {
-  type        = string
-  description = "Secret Key - Non utilisée (connexion via le profil AWS CLI)"
-}
-
 # Région AWS où l'infrastructure est déployée (Paris par défaut).
 variable "var_aws_region" {
   type        = string

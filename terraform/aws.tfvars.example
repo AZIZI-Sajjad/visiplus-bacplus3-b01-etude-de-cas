@@ -1,9 +1,6 @@
 # Fichier de variables personnelles : ne jamais le committer dans Git.
 # Copier ce fichier en aws.tfvars (exclu par .gitignore) puis remplir les valeurs.
 
-# Identifiants de l'utilisateur IAM utilisé par Terraform.
-var_access_key = "ACCESS_KEY"
-var_secret_key = "SECRET_KEY"
 
 # Région AWS où l'infrastructure est déployée (Paris).
 var_aws_region = "eu-west-3"

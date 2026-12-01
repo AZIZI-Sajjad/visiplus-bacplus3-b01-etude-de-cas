@@ -196,28 +196,8 @@ terraform -chdir=terraform destroy -var-file=aws.tfvars -auto-approve
 ├── ansible/          configuration du serveur (Apache, site, UFW, SSH)
 ├── files/site/       site statique MediTrack Online
 ├── files/aws/        politique IAM de l'utilisateur de déploiement
+├── install-tools/    fichiers pour installer Ansible et l'AWS CLI
+├── ssh_key/          clé SSH publique utilisée pour l'EC2
 ├── images/           captures des tests
-└── livrables/        documents de l'étude de cas
+└── livrables/        feuille de travail et rapport de synthèse
 ```
-
-## Livrables
-
-Les documents finaux se trouvent à la racine de [`livrables/`](livrables/).
-
-| Document | Contenu |
-|---|---|
-| [Feuille de travail (PDF)](<livrables/FT_Etude de cas GreenOps Solutions - AZIZI Sajjad.pdf>) | Copie rendue à l'école : réponses aux 5 questions avec les captures |
-| [Feuille de travail (Word)](<livrables/FT_Etude de cas GreenOps Solutions - AZIZI Sajjad.docx>) | Version modifiable de la copie |
-| [00_Synthese.md](livrables/00_Synthese.md) | Contexte, démarche, résultats et architecture |
-| [Q1_Environnement_et_IAM.md](livrables/Q1_Environnement_et_IAM.md) | Installation de Terraform, AWS CLI et Ansible, utilisateur IAM au moindre privilège |
-| [Q2_Terraform.md](livrables/Q2_Terraform.md) | Explication du code Terraform |
-| [Q3_Ansible.md](livrables/Q3_Ansible.md) | Explication du playbook et des rôles Ansible |
-| [Q4_Deploiement_et_tests.md](livrables/Q4_Deploiement_et_tests.md) | Déploiement complet, sorties et tests d'accès |
-| [Q5_Securite_et_conformite.md](livrables/Q5_Securite_et_conformite.md) | IAM, chiffrement, TLS, RGPD et HDS |
-| [Rapport_MediTrack_GreenOps.pdf](livrables/Rapport_MediTrack_GreenOps.pdf) | Les documents Markdown réunis en un PDF |
-
-Les autres dossiers de `livrables/` :
-
-- [`livrables/docs/`](livrables/docs/) : l'énoncé de l'étude de cas ;
-- [`livrables/images/`](livrables/images/) : les captures utilisées dans les documents ;
-- [`livrables/brouillons/`](livrables/brouillons/) : notes de travail, checklist, TODO, ancien README et modèle de la feuille de travail.
