@@ -215,6 +215,10 @@ tmp
 *.swo
 *~
 
+# Fichiers temporaires de Word (les vrais .doc et .docx restent suivis)
+~$*.doc
+~$*.docx
+
 # ==========================================
 # OS generated files
 # ==========================================
